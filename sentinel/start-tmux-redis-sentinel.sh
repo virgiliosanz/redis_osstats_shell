@@ -41,18 +41,38 @@ USAGE
 
 while getopts ":s:w:p:h" opt; do
   case ${opt} in
-    s) SESSION="${OPTARG}" ;;
-    w) WORKDIR="${OPTARG}" ;;
-    p) BASE_PORT="${OPTARG}" ;;
-    h) print_usage; exit 0 ;;
-    \?) echo "Invalid option -${OPTARG}" >&2; print_usage; exit 1 ;;
-    :) echo "Option -${OPTARG} requires an argument." >&2; print_usage; exit 1 ;;
+  s) SESSION="${OPTARG}" ;;
+  w) WORKDIR="${OPTARG}" ;;
+  p) BASE_PORT="${OPTARG}" ;;
+  h)
+    print_usage
+    exit 0
+    ;;
+  \?)
+    echo "Invalid option -${OPTARG}" >&2
+    print_usage
+    exit 1
+    ;;
+  :)
+    echo "Option -${OPTARG} requires an argument." >&2
+    print_usage
+    exit 1
+    ;;
   esac
 done
 
-command -v tmux >/dev/null 2>&1 || { echo "tmux not found in PATH"; exit 1; }
-command -v redis-server >/dev/null 2>&1 || { echo "redis-server not found in PATH"; exit 1; }
-command -v redis-cli >/dev/null 2>&1 || { echo "redis-cli not found in PATH"; exit 1; }
+command -v tmux >/dev/null 2>&1 || {
+  echo "tmux not found in PATH"
+  exit 1
+}
+command -v redis-server >/dev/null 2>&1 || {
+  echo "redis-server not found in PATH"
+  exit 1
+}
+command -v redis-cli >/dev/null 2>&1 || {
+  echo "redis-cli not found in PATH"
+  exit 1
+}
 
 if tmux has-session -t "${SESSION}" 2>/dev/null; then
   echo "tmux session '${SESSION}' already exists. Kill it first or choose another name."
@@ -78,12 +98,12 @@ echo
 
 # Helper to write redis conf (master or replica)
 write_redis_conf() {
-  local role="$1"   # master | slave
+  local role="$1" # master | slave
   local port="$2"
   local conf="${WORKDIR}/redis-${port}.conf"
   local logfile="${WORKDIR}/redis-${port}.log"
   local pidfile="${WORKDIR}/redis-${port}.pid"
-  cat > "${conf}" <<EOF
+  cat >"${conf}" <<EOF
 bind 127.0.0.1
 port ${port}
 protected-mode no
@@ -94,7 +114,7 @@ pidfile ${pidfile}
 appendonly yes
 EOF
   if [ "${role}" = "slave" ]; then
-    echo "replicaof 127.0.0.1 ${MASTER_PORT}" >> "${conf}"
+    echo "replicaof 127.0.0.1 ${MASTER_PORT}" >>"${conf}"
   fi
   echo "${conf}"
 }
@@ -105,7 +125,7 @@ write_sentinel_conf() {
   local conf="${WORKDIR}/sentinel-${port}.conf"
   local logfile="${WORKDIR}/sentinel-${port}.log"
   local pidfile="${WORKDIR}/sentinel-${port}.pid"
-  cat > "${conf}" <<EOF
+  cat >"${conf}" <<EOF
 port ${port}
 dir ${WORKDIR}
 pidfile ${pidfile}

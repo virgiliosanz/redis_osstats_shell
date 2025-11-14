@@ -52,6 +52,9 @@ You will see separate windows:
 
 Use one of the sentinel ports to test with redis-benchmark and osstats.sh
 
+Testing
+Use redis benchmark for example:
+
 2. Stop and clean up:
    chmod +x stop-tmux-redis-sentinel.sh
    ./stop-tmux-redis-sentinel.sh -s redis-sentinel -w ./redis-sentinel-data -p 6379 --remove-data
